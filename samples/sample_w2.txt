@@ -1,0 +1,23 @@
+W-2 Wage and Tax Statement 2024
+
+Employer's Name: Tech Solutions Inc.
+Employer's Address: 123 Innovation Drive, San Francisco, CA 94105
+Employer Identification Number (EIN): 12-3456789
+
+Employee's Name: John Doe
+Employee's Address: 456 Maple Avenue, Springfield, IL 62704
+Social Security Number: XXX-XX-1234
+
+Box 1: Wages, tips, other compensation: $95,000.00
+Box 2: Federal income tax withheld: $18,500.00
+Box 3: Social security wages: $95,000.00
+Box 4: Social security tax withheld: $5,890.00
+Box 5: Medicare wages and tips: $95,000.00
+Box 6: Medicare tax withheld: $1,377.50
+
+Box 12a Code D (401k): $5,000.00
+Box 12b Code DD (Health Coverage): $12,000.00
+
+State: IL
+Box 16: State wages, tips, etc.: $95,000.00
+Box 17: State income tax withheld: $4,750.00

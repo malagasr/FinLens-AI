@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credit Card Statement Analyzer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            padding: 2rem 0 0.5rem;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #38bdf8, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: #94a3b8;
+            font-size: 0.95rem;
+        }
+
+        /* Model selector bar */
+        .toolbar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.75rem;
+            margin: 1.5rem 0;
+            flex-wrap: wrap;
+        }
+
+        .toolbar label {
+            color: #64748b;
+            font-size: 0.85rem;
+        }
+
+        .toolbar select {
+            background: #1e293b;
+            color: #e2e8f0;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .toolbar select:focus {
+            outline: none;
+            border-color: #38bdf8;
+        }
+
+        .model-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.3rem 0.7rem;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        .model-badge .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #4ade80;
+        }
+
+        .model-badge .dot.offline {
+            background: #f87171;
+        }
+
+        /* Format badges */
+        .formats {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .fmt-badge {
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .fmt-pdf {
+            background: #ef444420;
+            color: #f87171;
+        }
+
+        .fmt-excel {
+            background: #22c55e20;
+            color: #4ade80;
+        }
+
+        .fmt-csv {
+            background: #3b82f620;
+            color: #60a5fa;
+        }
+
+        .fmt-img {
+            background: #a855f720;
+            color: #c084fc;
+        }
+
+        .fmt-txt {
+            background: #64748b20;
+            color: #94a3b8;
+        }
+
+        /* Upload Area */
+        .upload-zone {
+            border: 2px dashed #334155;
+            border-radius: 16px;
+            padding: 3rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #1e293b;
+            margin: 1rem 0 2rem;
+        }
+
+        .upload-zone:hover,
+        .upload-zone.drag-over {
+            border-color: #38bdf8;
+            box-shadow: 0 0 40px rgba(56, 189, 248, 0.1);
+        }
+
+        .upload-icon {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 1rem;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #38bdf820, #818cf820);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .upload-icon svg {
+            width: 28px;
+            height: 28px;
+            color: #38bdf8;
+        }
+
+        .upload-zone h3 {
+            color: #cbd5e1;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-zone p {
+            color: #64748b;
+            font-size: 0.85rem;
+        }
+
+        .upload-zone input[type="file"] {
+            display: none;
+        }
+
+        .file-name {
+            margin-top: 0.75rem;
+            padding: 0.4rem 0.8rem;
+            background: #38bdf815;
+            border: 1px solid #38bdf840;
+            border-radius: 8px;
+            display: inline-block;
+            color: #38bdf8;
+            font-size: 0.85rem;
+            display: none;
+        }
+
+        /* Processing */
+        .processing {
+            text-align: center;
+            padding: 3rem;
+            display: none;
+        }
+
+        .spinner-ring {
+            width: 56px;
+            height: 56px;
+            border: 3px solid #334155;
+            border-top-color: #38bdf8;
+            border-right-color: #818cf8;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 1.5rem;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .processing p {
+            color: #94a3b8;
+        }
+
+        .processing .model-name {
+            color: #818cf8;
+            font-weight: 600;
+        }
+
+        /* Error */
+        .error-box {
+            background: #451a2a;
+            border: 1px solid #f87171;
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            color: #fca5a5;
+            margin: 1rem 0;
+            display: none;
+        }
+
+        /* Results */
+        .results {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .card {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 1.25rem;
+            border: 1px solid #334155;
+        }
+
+        .card .label {
+            color: #64748b;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .card .value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #f1f5f9;
+            margin-top: 0.3rem;
+        }
+
+        .card .value.money {
+            color: #38bdf8;
+        }
+
+        .card .value.green {
+            color: #4ade80;
+        }
+
+        .card .value.purple {
+            color: #c084fc;
+        }
+
+        /* Chart */
+        .chart-section {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid #334155;
+            margin: 1.5rem 0;
+        }
+
+        .chart-section h3 {
+            color: #cbd5e1;
+            margin-bottom: 1.25rem;
+            font-size: 1rem;
+        }
+
+        .chart-bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.65rem;
+        }
+
+        .chart-bar .cat-name {
+            width: 120px;
+            font-size: 0.85rem;
+            color: #94a3b8;
+            flex-shrink: 0;
+        }
+
+        .chart-bar .bar-track {
+            flex: 1;
+            height: 26px;
+            background: #0f172a;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 0 0.75rem;
+        }
+
+        .chart-bar .bar-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+            min-width: 2px;
+        }
+
+        .chart-bar .bar-amount {
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            width: 85px;
+            text-align: right;
+            flex-shrink: 0;
+            font-weight: 600;
+        }
+
+        /* Table */
+        .table-section {
+            background: #1e293b;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            overflow: hidden;
+            margin: 1.5rem 0;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #334155;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .table-header h3 {
+            color: #cbd5e1;
+            font-size: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            text-align: left;
+            padding: 0.75rem 1.5rem;
+            font-size: 0.7rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid #334155;
+        }
+
+        tbody td {
+            padding: 0.7rem 1.5rem;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #0f172a;
+        }
+
+        tbody tr {
+            background: #1e293b;
+            transition: background 0.15s;
+        }
+
+        tbody tr:hover {
+            background: #263348;
+        }
+
+        .cat-badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+
+        /* Buttons */
+        .actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.45rem 0.9rem;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            background: #1e293b;
+            color: #cbd5e1;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            border-color: #38bdf8;
+            color: #38bdf8;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            color: #0f172a;
+            border-color: transparent;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        .meta-info {
+            text-align: center;
+            color: #475569;
+            font-size: 0.8rem;
+            margin-top: 0.75rem;
+            padding-bottom: 2rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div
+        style="display:flex;align-items:center;padding:0.75rem 2rem;background:#1e293b;border-bottom:1px solid #334155">
+        <a href="/"
+            style="font-weight:700;font-size:1rem;background:linear-gradient(135deg,#38bdf8,#818cf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;margin-right:1.5rem">FinLens
+            AI</a>
+        <a href="/" style="color:#94a3b8;text-decoration:none;font-size:0.85rem">&larr; Back to Home</a>
+    </div>
+    <div class="container">
+        <header>
+            <h1>Credit Card Statement Analyzer</h1>
+            <p>AI-powered local analysis &mdash; your data never leaves your machine</p>
+        </header>
+
+        <!-- Analysis Mode Selector & Status -->
+        <div class="toolbar">
+            <label for="modeSelect">Analysis Mode:</label>
+            <select id="modeSelect">
+                <option value="quick" selected>⚡ Quick - Fast analysis (30-60s)</option>
+                <option value="deep">🔍 Deep - Thorough analysis (60-120s)</option>
+            </select>
+            <div class="model-badge">
+                <span class="dot" id="statusDot"></span>
+                <span id="statusText">checking...</span>
+            </div>
+        </div>
+
+        <!-- Supported formats -->
+        <div class="formats">
+            <span class="fmt-badge fmt-pdf">PDF</span>
+            <span class="fmt-badge fmt-excel">Excel</span>
+            <span class="fmt-badge fmt-csv">CSV</span>
+            <span class="fmt-badge fmt-img">JPG / PNG</span>
+            <span class="fmt-badge fmt-txt">TXT</span>
+        </div>
+
+        <!-- Upload Zone -->
+        <div class="upload-zone" id="uploadZone">
+            <div class="upload-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                    stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                </svg>
+            </div>
+            <h3>Drop your statement here</h3>
+            <p>PDF, Excel, CSV, Image, or Text file</p>
+            <input type="file" id="fileInput" accept=".pdf,.xlsx,.xls,.csv,.txt,.jpg,.jpeg,.png,.webp,.bmp,.tiff">
+            <div class="file-name" id="fileName"></div>
+        </div>
+
+        <!-- Processing -->
+        <div class="processing" id="processing">
+            <div class="spinner-ring"></div>
+            <p><strong>Analyzing your statement...</strong></p>
+            <p style="margin-top:0.5rem; font-size:0.85rem;">
+                <span class="model-name" id="processingModel"></span> is reading your transactions
+            </p>
+            <p style="margin-top:0.25rem; font-size:0.8rem; color:#475569;">This may take 30-120 seconds depending on
+                your hardware</p>
+        </div>
+
+        <!-- Error -->
+        <div class="error-box" id="errorBox"></div>
+
+        <!-- Results -->
+        <div class="results" id="results">
+            <div class="summary-cards">
+                <div class="card">
+                    <div class="label">Total Spend</div>
+                    <div class="value money" id="totalSpend">$0.00</div>
+                </div>
+                <div class="card">
+                    <div class="label">Statement Period</div>
+                    <div class="value" id="stmtDate">--</div>
+                </div>
+                <div class="card">
+                    <div class="label">Transactions</div>
+                    <div class="value green" id="txnCount">0</div>
+                </div>
+                <div class="card">
+                    <div class="label">File Type</div>
+                    <div class="value purple" id="fileType">--</div>
+                </div>
+                <div class="card">
+                    <div class="label">Processing Time</div>
+                    <div class="value" id="procTime">--</div>
+                </div>
+            </div>
+
+            <!-- Category Chart -->
+            <div class="chart-section">
+                <h3>Spending by Category</h3>
+                <div id="chartBars"></div>
+            </div>
+
+            <!-- Transactions Table -->
+            <div class="table-section">
+                <div class="table-header">
+                    <h3>All Transactions</h3>
+                    <div class="actions">
+                        <button class="btn" onclick="downloadJSON()">JSON</button>
+                        <button class="btn" onclick="downloadCSV()">CSV</button>
+                        <button class="btn btn-primary" onclick="resetUpload()">Analyze Another</button>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Merchant</th>
+                            <th>Category</th>
+                            <th style="text-align:right">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody id="txnBody"></tbody>
+                </table>
+            </div>
+            <div class="meta-info" id="metaInfo"></div>
+        </div>
+    </div>
+
+    <script>
+        let analysisData = null;
+
+        const CATEGORY_COLORS = {
+            'Groceries': '#4ade80',
+            'Tech': '#818cf8',
+            'Utilities': '#fb923c',
+            'Dining': '#f472b6',
+            'Travel': '#38bdf8',
+            'Shopping': '#a78bfa',
+            'Entertainment': '#facc15',
+            'Health': '#34d399',
+            'Transport': '#f87171',
+            'Other': '#94a3b8',
+        };
+
+        const FILE_TYPE_LABELS = {
+            '.pdf': 'PDF', '.xlsx': 'Excel', '.xls': 'Excel', '.csv': 'CSV',
+            '.txt': 'Text', '.jpg': 'Image', '.jpeg': 'Image', '.png': 'Image',
+            '.webp': 'Image', '.bmp': 'Image', '.tiff': 'Image',
+        };
+
+        // ---- Check Ollama status on startup ----
+        async function checkStatus() {
+            const dot = document.getElementById('statusDot');
+            const txt = document.getElementById('statusText');
+            try {
+                const resp = await fetch('/models');
+                const json = await resp.json();
+                if (json.error) throw new Error(json.error);
+                dot.className = 'dot';
+                txt.textContent = `${json.models.length} models ready`;
+            } catch (e) {
+                dot.className = 'dot offline';
+                txt.textContent = 'Ollama offline';
+            }
+        }
+        checkStatus();
+
+        // ---- Upload zone ----
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+
+        uploadZone.addEventListener('click', () => fileInput.click());
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('drag-over');
+        });
+        uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('drag-over');
+            if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+        });
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length) handleFile(e.target.files[0]);
+        });
+
+        async function handleFile(file) {
+            const mode = document.getElementById('modeSelect').value;
+            const modeLabel = mode === 'quick' ? '⚡ Quick Mode' : '🔍 Deep Mode';
+
+            // Show processing
+            uploadZone.style.display = 'none';
+            document.getElementById('processing').style.display = 'block';
+            document.getElementById('processingModel').textContent = modeLabel;
+            document.getElementById('errorBox').style.display = 'none';
+            document.getElementById('results').style.display = 'none';
+
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('mode', mode);
+
+            try {
+                const resp = await fetch('/analyze', { method: 'POST', body: formData });
+                const json = await resp.json();
+                if (!resp.ok || !json.success) throw new Error(json.error || 'Analysis failed');
+                analysisData = json;
+                renderResults(json);
+            } catch (err) {
+                showError(err.message);
+                uploadZone.style.display = 'block';
+            } finally {
+                document.getElementById('processing').style.display = 'none';
+            }
+        }
+
+        function showError(msg) {
+            const box = document.getElementById('errorBox');
+            box.textContent = msg;
+            box.style.display = 'block';
+        }
+
+        function renderResults(json) {
+            const { data, meta } = json;
+            const txns = data.transactions || [];
+            const summary = data.summary || {};
+
+            // Summary cards
+            document.getElementById('totalSpend').textContent =
+                '$' + (summary.total_spend || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('stmtDate').textContent = summary.statement_date || '--';
+            document.getElementById('txnCount').textContent = txns.length;
+            document.getElementById('fileType').textContent = FILE_TYPE_LABELS[meta.filetype] || meta.filetype;
+            document.getElementById('procTime').textContent = meta.processing_time + 's';
+            let metaText = `Analyzed "${meta.filename}" using ${meta.model} in ${meta.processing_time}s`;
+            if (json.report_file) {
+                metaText += ` | Report saved`;
+                document.getElementById('metaInfo').innerHTML =
+                    metaText + ` &mdash; <a href="/reports/${json.report_file}" target="_blank" style="color:#38bdf8">Open Report</a>`;
+            } else {
+                document.getElementById('metaInfo').textContent = metaText;
+            }
+
+            // Category chart
+            const catTotals = {};
+            txns.forEach(t => {
+                const cat = t.category || 'Other';
+                catTotals[cat] = (catTotals[cat] || 0) + (t.amount || 0);
+            });
+            const sorted = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+            const maxVal = sorted.length ? sorted[0][1] : 1;
+
+            // Use setTimeout for animation effect
+            const chartHtml = sorted.map(([cat, total]) => {
+                const color = CATEGORY_COLORS[cat] || '#94a3b8';
+                return `
+                    <div class="chart-bar">
+                        <span class="cat-name">${cat}</span>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width:0%; background:${color}" data-width="${(total / maxVal * 100).toFixed(1)}"></div>
+                        </div>
+                        <span class="bar-amount">$${total.toFixed(2)}</span>
+                    </div>`;
+            }).join('');
+            document.getElementById('chartBars').innerHTML = chartHtml;
+
+            // Animate bars
+            requestAnimationFrame(() => {
+                document.querySelectorAll('.bar-fill').forEach(bar => {
+                    bar.style.width = bar.dataset.width + '%';
+                });
+            });
+
+            // Table
+            const rowsHtml = txns.map(t => {
+                const color = CATEGORY_COLORS[t.category] || '#94a3b8';
+                return `
+                    <tr>
+                        <td style="color:#94a3b8">${t.date}</td>
+                        <td>${t.merchant}</td>
+                        <td><span class="cat-badge" style="background:${color}18; color:${color}">${t.category}</span></td>
+                        <td style="text-align:right; font-weight:600">$${(t.amount || 0).toFixed(2)}</td>
+                    </tr>`;
+            }).join('');
+            document.getElementById('txnBody').innerHTML = rowsHtml;
+
+            document.getElementById('results').style.display = 'block';
+        }
+
+        function downloadJSON() {
+            if (!analysisData) return;
+            const blob = new Blob([JSON.stringify(analysisData.data, null, 2)], { type: 'application/json' });
+            downloadBlob(blob, 'statement_analysis.json');
+        }
+
+        function downloadCSV() {
+            if (!analysisData) return;
+            const txns = analysisData.data.transactions || [];
+            let csv = 'Date,Merchant,Category,Amount\n';
+            txns.forEach(t => {
+                csv += `${t.date},"${t.merchant}",${t.category},${(t.amount || 0).toFixed(2)}\n`;
+            });
+            downloadBlob(new Blob([csv], { type: 'text/csv' }), 'statement_analysis.csv');
+        }
+
+        function downloadBlob(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = filename;
+            document.body.appendChild(a); a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function resetUpload() {
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('errorBox').style.display = 'none';
+            uploadZone.style.display = 'block';
+            fileInput.value = '';
+            analysisData = null;
+        }
+    </script>
+</body>
+
+</html>

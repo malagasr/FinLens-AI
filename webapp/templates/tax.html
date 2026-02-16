@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tax Advisor - FinLens AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Nav */
+        nav {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 2rem;
+            background: #1e293b;
+            border-bottom: 1px solid #334155;
+        }
+
+        nav a {
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: color 0.2s;
+        }
+
+        nav a:hover {
+            color: #38bdf8;
+        }
+
+        nav .brand {
+            font-weight: 700;
+            font-size: 1rem;
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-right: 1.5rem;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 1.5rem 2rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            text-align: center;
+            padding: 1rem 0;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, #4ade80, #38bdf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.4rem;
+        }
+
+        header p {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        /* Upload area */
+        .upload-section {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin: 1rem 0;
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .upload-section input[type="file"] {
+            flex: 1;
+            min-width: 200px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 0.5rem 0.75rem;
+            color: #e2e8f0;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .upload-section input[type="file"]::file-selector-button {
+            background: #334155;
+            border: none;
+            border-radius: 6px;
+            padding: 0.35rem 0.75rem;
+            color: #e2e8f0;
+            cursor: pointer;
+            margin-right: 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .mode-select {
+            background: #0f172a;
+            color: #e2e8f0;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.85rem;
+        }
+
+        .btn-analyze {
+            background: linear-gradient(135deg, #4ade80, #22c55e);
+            color: #0f172a;
+            border: none;
+            border-radius: 8px;
+            padding: 0.6rem 1.25rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-analyze:hover {
+            opacity: 0.9;
+        }
+
+        .btn-analyze:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Chat container */
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            overflow: hidden;
+            min-height: 450px;
+            margin-top: 1rem;
+        }
+
+        .chat-box {
+            flex: 1;
+            padding: 1.25rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .chat-box::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-box::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .chat-box::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+
+        .chat-message {
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            max-width: 88%;
+            font-size: 0.9rem;
+            line-height: 1.7;
+            word-wrap: break-word;
+        }
+
+        .bot-message {
+            background: #0f172a;
+            color: #cbd5e1;
+            align-self: flex-start;
+            border: 1px solid #334155;
+        }
+
+        /* Rich formatting inside bot messages */
+        .bot-message h3, .bot-message h4 {
+            color: #38bdf8;
+            margin: 0.6rem 0 0.3rem 0;
+            font-size: 0.95rem;
+        }
+        .bot-message h3:first-child, .bot-message h4:first-child {
+            margin-top: 0;
+        }
+        .bot-message strong {
+            color: #e2e8f0;
+        }
+        .bot-message ul, .bot-message ol {
+            margin: 0.3rem 0 0.3rem 1.25rem;
+        }
+        .bot-message li {
+            margin-bottom: 0.2rem;
+        }
+        .bot-message code {
+            background: #334155;
+            padding: 0.1rem 0.35rem;
+            border-radius: 4px;
+            font-size: 0.85em;
+            color: #4ade80;
+        }
+        .bot-message .highlight-value {
+            color: #4ade80;
+            font-weight: 700;
+            font-size: 1.05em;
+        }
+        .bot-message hr {
+            border: none;
+            border-top: 1px solid #334155;
+            margin: 0.5rem 0;
+        }
+        .bot-message table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0.5rem 0;
+            font-size: 0.85rem;
+        }
+        .bot-message th {
+            text-align: left;
+            padding: 0.4rem 0.6rem;
+            background: #1e293b;
+            color: #94a3b8;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            border-bottom: 1px solid #334155;
+        }
+        .bot-message td {
+            padding: 0.4rem 0.6rem;
+            border-bottom: 1px solid #1e293b50;
+        }
+
+        .user-message {
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            color: #0f172a;
+            align-self: flex-end;
+            font-weight: 500;
+        }
+
+        .error-message {
+            background: #451a2a;
+            border: 1px solid #f87171;
+            color: #fca5a5;
+            align-self: flex-start;
+        }
+
+        /* Summary card styling */
+        .summary-card {
+            background: linear-gradient(135deg, #0f172a, #1a2332);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 1.25rem;
+            align-self: flex-start;
+            max-width: 90%;
+        }
+        .summary-card .summary-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #334155;
+        }
+        .summary-card .summary-header .icon {
+            font-size: 1.2rem;
+        }
+        .summary-card .summary-header .title {
+            font-weight: 700;
+            color: #4ade80;
+            font-size: 0.95rem;
+        }
+        .summary-card .summary-header .badge {
+            margin-left: auto;
+            background: #4ade8020;
+            color: #4ade80;
+            padding: 0.15rem 0.5rem;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .summary-card .summary-body {
+            font-size: 0.9rem;
+            line-height: 1.7;
+            color: #cbd5e1;
+        }
+
+        .typing-indicator {
+            color: #64748b;
+            font-style: italic;
+            font-size: 0.85rem;
+            padding: 0.5rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .typing-dots {
+            display: flex;
+            gap: 3px;
+        }
+        .typing-dots span {
+            width: 6px;
+            height: 6px;
+            background: #64748b;
+            border-radius: 50%;
+            animation: bounce 1.4s ease-in-out infinite;
+        }
+        .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes bounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-6px); }
+        }
+
+        /* Suggested questions */
+        .suggested-questions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding: 0.75rem 1.25rem;
+            align-self: flex-start;
+            max-width: 100%;
+        }
+        .suggested-questions .sq-label {
+            width: 100%;
+            color: #64748b;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.15rem;
+        }
+        .sq-btn {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 20px;
+            padding: 0.35rem 0.85rem;
+            color: #94a3b8;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .sq-btn:hover {
+            border-color: #38bdf8;
+            color: #38bdf8;
+            background: #38bdf810;
+        }
+
+        /* Chat input */
+        .chat-input {
+            display: flex;
+            padding: 0.75rem;
+            gap: 0.5rem;
+            border-top: 1px solid #334155;
+            background: #1e293b;
+        }
+
+        .chat-input input {
+            flex: 1;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 0.6rem 1rem;
+            color: #e2e8f0;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .chat-input input:focus {
+            border-color: #38bdf8;
+        }
+
+        .chat-input input:disabled {
+            opacity: 0.5;
+        }
+
+        .btn-send {
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            color: #0f172a;
+            border: none;
+            border-radius: 8px;
+            padding: 0.6rem 1.25rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn-send:hover {
+            opacity: 0.9;
+        }
+
+        .btn-send:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* Spinner */
+        .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid #0f172a40;
+            border-top-color: #0f172a;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            margin-right: 0.4rem;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <a href="/" class="brand">FinLens AI</a>
+        <a href="/">&larr; Back to Home</a>
+    </nav>
+
+    <div class="container">
+        <header>
+            <h1>Tax Document Advisor</h1>
+            <p>Upload a tax document (W-2, receipt, etc.) &mdash; get a summary and chat about it</p>
+        </header>
+
+        <!-- Upload -->
+        <div class="upload-section">
+            <input type="file" id="fileInput" accept=".pdf,.txt,.jpg,.jpeg,.png,.webp,.csv,.xlsx,.xls">
+            <select id="modeSelect" class="mode-select">
+                <option value="quick" selected>Quick Mode</option>
+                <option value="deep">Deep Mode</option>
+            </select>
+            <button class="btn-analyze" id="uploadBtn" onclick="uploadDocument()">
+                Analyze Document
+            </button>
+        </div>
+
+        <!-- Chat -->
+        <div class="chat-container">
+            <div class="chat-box" id="chatBox">
+                <div class="chat-message bot-message">
+                    <strong>Welcome!</strong> Upload a tax document above to get started.<br>
+                    I'll analyze it and you can ask follow-up questions.
+                </div>
+            </div>
+            <div class="chat-input">
+                <input type="text" id="userInput" placeholder="Ask a question about the document..." disabled>
+                <button class="btn-send" id="sendBtn" disabled onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatBox = document.getElementById('chatBox');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const fileInput = document.getElementById('fileInput');
+
+        // Store extracted data for instant answers
+        let extractedData = null;
+        let documentType = null;
+
+        // ---- Markdown-lite renderer ----
+        function renderMarkdown(text) {
+            if (!text) return '';
+            let html = text;
+            // Escape HTML
+            html = html.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            // Headers: ### and ####
+            html = html.replace(/^####\s+(.+)$/gm, '<h4>$1</h4>');
+            html = html.replace(/^###\s+(.+)$/gm, '<h3>$1</h3>');
+            html = html.replace(/^##\s+(.+)$/gm, '<h3>$1</h3>');
+            // Bold: **text**
+            html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+            // Italic: *text*
+            html = html.replace(/(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)/g, '<em>$1</em>');
+            // Inline code: `text`
+            html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+            // Horizontal rule: ---
+            html = html.replace(/^---+$/gm, '<hr>');
+            // Bullet lists: - item or * item
+            html = html.replace(/^[\-\*]\s+(.+)$/gm, '<li>$1</li>');
+            html = html.replace(/((?:<li>.*<\/li>\n?)+)/g, '<ul>$1</ul>');
+            // Numbered lists: 1. item
+            html = html.replace(/^\d+\.\s+(.+)$/gm, '<li>$1</li>');
+            // Highlight dollar amounts
+            html = html.replace(/\$[\d,]+\.?\d*/g, '<span class="highlight-value">$&</span>');
+            // Line breaks
+            html = html.replace(/\n/g, '<br>');
+            // Clean up double <br> after block elements
+            html = html.replace(/(<\/h[34]>)<br>/g, '$1');
+            html = html.replace(/(<\/ul>)<br>/g, '$1');
+            html = html.replace(/(<hr>)<br>/g, '$1');
+            return html;
+        }
+
+        function addMessage(text, type) {
+            const div = document.createElement('div');
+            div.className = `chat-message ${type}`;
+            if (type === 'bot-message') {
+                div.innerHTML = renderMarkdown(text);
+            } else {
+                div.innerHTML = text.replace(/\n/g, '<br>');
+            }
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            return div;
+        }
+
+        function addSummaryCard(summaryHtml, elapsed, docType) {
+            const div = document.createElement('div');
+            div.className = 'summary-card';
+            const typeLabel = docType === 'w2' ? 'W-2 Analysis' : docType === '1099' ? '1099 Analysis' : 'Document Analysis';
+            div.innerHTML = `
+                <div class="summary-header">
+                    <span class="icon">${docType === 'w2' ? '&#x1f4cb;' : '&#x1f4c4;'}</span>
+                    <span class="title">${typeLabel}</span>
+                    <span class="badge">${elapsed}s</span>
+                </div>
+                <div class="summary-body">${summaryHtml}</div>
+            `;
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function addSuggestedQuestions(docType) {
+            const div = document.createElement('div');
+            div.className = 'suggested-questions';
+            div.id = 'suggestedQuestions';
+
+            let questions = [];
+            if (docType === 'w2') {
+                questions = [
+                    "How much did I earn this year?",
+                    "What was my total tax withheld?",
+                    "How much went to Social Security?",
+                    "What were my 401k contributions?",
+                    "What is my effective tax rate?",
+                    "Summarize my state taxes",
+                ];
+            } else if (docType === '1099') {
+                questions = [
+                    "What income was reported?",
+                    "Was any tax withheld?",
+                    "Do I owe estimated taxes?",
+                    "Who was the payer?",
+                ];
+            } else {
+                questions = [
+                    "Summarize the key amounts",
+                    "What are the tax implications?",
+                    "Are there any deductions?",
+                    "What should I report on my return?",
+                ];
+            }
+
+            div.innerHTML = `<div class="sq-label">Suggested Questions</div>` +
+                questions.map(q => `<button class="sq-btn" onclick="askSuggested(this, '${q.replace(/'/g, "\\'")}')">${q}</button>`).join('');
+
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function askSuggested(btn, question) {
+            // Remove suggested questions after clicking
+            const sqDiv = document.getElementById('suggestedQuestions');
+            if (sqDiv) sqDiv.remove();
+            userInput.value = question;
+            sendMessage();
+        }
+
+        function addTypingIndicator() {
+            const div = document.createElement('div');
+            div.className = 'typing-indicator';
+            div.id = 'typingIndicator';
+            div.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div> Thinking...';
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            return div;
+        }
+
+        function removeTypingIndicator() {
+            const el = document.getElementById('typingIndicator');
+            if (el) el.remove();
+        }
+
+        // ---- Try to answer from extracted JSON instantly ----
+        function tryInstantAnswer(question) {
+            if (!extractedData) return null;
+            const q = question.toLowerCase();
+            const d = extractedData;
+
+            // Income / earnings
+            if (q.match(/how much.*(earn|made|make|income|wage)/i) || q.match(/total.*(wage|income|earning)/i)) {
+                const wages = d.wages || d.box1 || d.total_income;
+                if (wages) return `Based on your document, your total wages/income were **${wages}**.` +
+                    (d.employer ? `\n\nEmployer: **${d.employer}**` : '');
+            }
+
+            // Total tax
+            if (q.match(/total.*(tax|withheld|withholding)/i) || q.match(/how much.*tax/i)) {
+                const parts = [];
+                if (d.federal_tax) parts.push(`Federal income tax: **${d.federal_tax}**`);
+                if (d.ss_tax) parts.push(`Social Security tax: **${d.ss_tax}**`);
+                if (d.medicare_tax) parts.push(`Medicare tax: **${d.medicare_tax}**`);
+                if (d.state_tax) parts.push(`State income tax: **${d.state_tax}**`);
+                if (parts.length > 0) {
+                    let total_num = 0;
+                    [d.federal_tax, d.ss_tax, d.medicare_tax, d.state_tax].forEach(v => {
+                        if (v) total_num += parseFloat(String(v).replace(/[$,]/g, '')) || 0;
+                    });
+                    return `Here's the breakdown of taxes withheld:\n\n` + parts.map(p => `- ${p}`).join('\n') +
+                        `\n\n**Total taxes withheld: $${total_num.toLocaleString('en-US', {minimumFractionDigits: 2})}**`;
+                }
+            }
+
+            // Social security
+            if (q.match(/social\s*security/i)) {
+                if (d.ss_wages || d.ss_tax)
+                    return `**Social Security:**\n- Wages subject to SS: **${d.ss_wages || 'N/A'}**\n- SS tax withheld: **${d.ss_tax || 'N/A'}**`;
+            }
+
+            // Medicare
+            if (q.match(/medicare/i)) {
+                if (d.medicare_wages || d.medicare_tax)
+                    return `**Medicare:**\n- Medicare wages: **${d.medicare_wages || 'N/A'}**\n- Medicare tax withheld: **${d.medicare_tax || 'N/A'}**`;
+            }
+
+            // 401k
+            if (q.match(/401\s*k|retirement|contribution/i)) {
+                if (d.retirement_401k)
+                    return `Your **401(k) contributions** (Box 12a, Code D): **${d.retirement_401k}**`;
+            }
+
+            // State taxes
+            if (q.match(/state.*(tax|wage)/i)) {
+                if (d.state || d.state_wages || d.state_tax)
+                    return `**State Tax Information:**\n- State: **${d.state || 'N/A'}**\n- State wages: **${d.state_wages || 'N/A'}**\n- State tax withheld: **${d.state_tax || 'N/A'}**`;
+            }
+
+            // Effective tax rate
+            if (q.match(/effective.*rate|tax.*rate/i)) {
+                const wages_num = parseFloat(String(d.wages || d.box1 || '0').replace(/[$,]/g, ''));
+                const fed_num = parseFloat(String(d.federal_tax || '0').replace(/[$,]/g, ''));
+                if (wages_num > 0 && fed_num > 0) {
+                    const rate = ((fed_num / wages_num) * 100).toFixed(1);
+                    return `Your **effective federal tax rate** is approximately **${rate}%**.\n\n` +
+                        `(Federal tax withheld ${d.federal_tax} / Wages ${d.wages || d.box1} = ${rate}%)`;
+                }
+            }
+
+            // Employer
+            if (q.match(/employer|company|who.*work/i)) {
+                if (d.employer) return `Your employer: **${d.employer}**` + (d.ein ? `\nEIN: ${d.ein}` : '');
+            }
+
+            return null; // No instant answer available
+        }
+
+        async function uploadDocument() {
+            const file = fileInput.files[0];
+            if (!file) {
+                addMessage('Please select a file first.', 'error-message');
+                return;
+            }
+
+            uploadBtn.disabled = true;
+            uploadBtn.innerHTML = '<span class="spinner"></span> Analyzing...';
+            chatBox.innerHTML = '';
+            extractedData = null;
+            documentType = null;
+
+            const mode = document.getElementById('modeSelect').value;
+            const statusMsg = addMessage(
+                `Analyzing your document in **${mode}** mode...\n\n` +
+                `Elapsed: 0s\n` +
+                `_This typically takes 60-120 seconds on CPU._`,
+                'bot-message'
+            );
+
+            // Live elapsed timer
+            const startTime = Date.now();
+            const timerInterval = setInterval(() => {
+                const elapsed = Math.round((Date.now() - startTime) / 1000);
+                statusMsg.innerHTML = renderMarkdown(
+                    `Analyzing your document in **${mode}** mode...\n\nElapsed: ${elapsed}s\n_This typically takes 60-120 seconds on CPU._`
+                );
+            }, 1000);
+
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('mode', mode);
+
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 300000);
+
+            try {
+                const response = await fetch('/tax/upload', {
+                    method: 'POST',
+                    body: formData,
+                    signal: controller.signal,
+                });
+                clearTimeout(timeoutId);
+                const result = await response.json();
+
+                if (response.ok) {
+                    chatBox.innerHTML = '';
+                    const elapsed = Math.round((Date.now() - startTime) / 1000);
+                    documentType = result.doc_type || 'general';
+
+                    // Store extracted structured data for instant answers
+                    if (result.extracted_data) {
+                        extractedData = result.extracted_data;
+                    }
+
+                    // Show the summary in a nice card
+                    addSummaryCard(renderMarkdown(result.summary), elapsed, documentType);
+
+                    // Show suggested questions
+                    addSuggestedQuestions(documentType);
+
+                    userInput.disabled = false;
+                    sendBtn.disabled = false;
+                    userInput.focus();
+                } else {
+                    throw new Error(result.error || 'Failed to analyze document.');
+                }
+            } catch (error) {
+                clearTimeout(timeoutId);
+                if (error.name === 'AbortError') {
+                    addMessage('**Timeout:** Analysis took too long (>5 min). Try Quick mode or a smaller file.', 'error-message');
+                } else {
+                    addMessage(`**Error:** ${error.message}`, 'error-message');
+                }
+            } finally {
+                clearInterval(timerInterval);
+                uploadBtn.disabled = false;
+                uploadBtn.innerHTML = 'Analyze Document';
+            }
+        }
+
+        async function sendMessage() {
+            const question = userInput.value.trim();
+            if (!question) return;
+
+            addMessage(question, 'user-message');
+            userInput.value = '';
+            sendBtn.disabled = true;
+            userInput.disabled = true;
+
+            // Remove suggested questions if visible
+            const sqDiv = document.getElementById('suggestedQuestions');
+            if (sqDiv) sqDiv.remove();
+
+            // Try instant answer from extracted JSON
+            const instant = tryInstantAnswer(question);
+            if (instant) {
+                addMessage(instant, 'bot-message');
+                sendBtn.disabled = false;
+                userInput.disabled = false;
+                userInput.focus();
+                // Also send to backend to keep chat history in sync (fire-and-forget)
+                fetch('/tax/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question }),
+                }).catch(() => {});
+                return;
+            }
+
+            addTypingIndicator();
+
+            try {
+                const response = await fetch('/tax/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question }),
+                });
+                const result = await response.json();
+                removeTypingIndicator();
+
+                if (response.ok) {
+                    addMessage(result.answer, 'bot-message');
+                } else {
+                    throw new Error(result.error || 'Failed to get response.');
+                }
+            } catch (error) {
+                removeTypingIndicator();
+                addMessage(`**Error:** ${error.message}`, 'error-message');
+            } finally {
+                sendBtn.disabled = false;
+                userInput.disabled = false;
+                userInput.focus();
+            }
+        }
+
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !sendBtn.disabled) sendMessage();
+        });
+    </script>
+</body>
+
+</html>

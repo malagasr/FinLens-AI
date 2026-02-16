@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+nul
+
+# App runtime files
+input/
+output/
+validation_output.json
+
+# Claude Code
+.claude/
+
+# Environment files
+.env
+.env.local
+
+# Docker volumes (if running locally)
+n8n_data/
+ollama_data/

@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinLens AI - Setup Guide</title>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; }
+            .page-break { page-break-before: always; }
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            line-height: 1.7;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; padding: 2rem; }
+
+        /* ====== COVER PAGE ====== */
+        .cover {
+            text-align: center;
+            padding: 4rem 2rem;
+            min-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .cover .logo-icon {
+            width: 100px; height: 100px;
+            background: linear-gradient(135deg, #38bdf8, #818cf8, #c084fc);
+            border-radius: 24px;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 2rem;
+            box-shadow: 0 20px 60px rgba(56, 189, 248, 0.3);
+        }
+        .cover .logo-icon svg { width: 50px; height: 50px; color: white; }
+        .cover h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #38bdf8, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .cover .subtitle {
+            font-size: 1.3rem;
+            color: #94a3b8;
+            margin: 0.5rem 0 2rem;
+        }
+        .cover .version-badge {
+            display: inline-block;
+            padding: 0.4rem 1.2rem;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        /* ====== SAFETY BANNER ====== */
+        .safety-banner {
+            background: linear-gradient(135deg, #064e3b, #065f46);
+            border: 2px solid #10b981;
+            border-radius: 16px;
+            padding: 2rem;
+            margin: 3rem 0;
+            text-align: center;
+        }
+        .safety-banner .shield-icon {
+            width: 64px; height: 64px;
+            background: #10b98130;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 1rem;
+        }
+        .safety-banner .shield-icon svg { width: 32px; height: 32px; color: #34d399; }
+        .safety-banner h2 { color: #34d399; font-size: 1.5rem; margin-bottom: 0.5rem; }
+        .safety-banner p { color: #a7f3d0; font-size: 0.95rem; max-width: 600px; margin: 0 auto; }
+        .safety-points {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+            text-align: left;
+        }
+        .safety-point {
+            background: #10b98115;
+            border-radius: 10px;
+            padding: 1rem;
+            display: flex;
+            gap: 0.75rem;
+            align-items: flex-start;
+        }
+        .safety-point .check {
+            width: 24px; height: 24px;
+            background: #10b981;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        .safety-point .check svg { width: 14px; height: 14px; color: white; }
+        .safety-point span { color: #d1fae5; font-size: 0.85rem; }
+
+        /* ====== SECTION HEADERS ====== */
+        .section { margin: 3rem 0; }
+        .section-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            border-radius: 10px;
+            color: #0f172a;
+            font-weight: 800;
+            font-size: 1rem;
+            margin-bottom: 0.75rem;
+        }
+        .section h2 {
+            font-size: 1.6rem;
+            color: #f1f5f9;
+            margin-bottom: 0.5rem;
+        }
+        .section .desc {
+            color: #94a3b8;
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* ====== ARCHITECTURE DIAGRAM ====== */
+        .arch-diagram {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+        .arch-diagram h3 { color: #cbd5e1; text-align: center; margin-bottom: 1.5rem; font-size: 1.1rem; }
+        .arch-flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            padding: 1rem 0;
+        }
+        .arch-box {
+            background: #0f172a;
+            border: 2px solid #334155;
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            text-align: center;
+            min-width: 130px;
+        }
+        .arch-box .icon {
+            font-size: 1.8rem;
+            margin-bottom: 0.4rem;
+        }
+        .arch-box .label {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .arch-box .name {
+            font-size: 0.9rem;
+            color: #e2e8f0;
+            font-weight: 600;
+        }
+        .arch-box.highlight { border-color: #38bdf8; box-shadow: 0 0 20px #38bdf820; }
+        .arch-box.green { border-color: #10b981; }
+        .arch-arrow {
+            color: #475569;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        .arch-note {
+            text-align: center;
+            margin-top: 1rem;
+            padding: 0.75rem;
+            background: #f59e0b15;
+            border: 1px solid #f59e0b40;
+            border-radius: 8px;
+            color: #fbbf24;
+            font-size: 0.8rem;
+        }
+
+        /* ====== STEP CARDS ====== */
+        .step-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            display: flex;
+            gap: 1.25rem;
+            align-items: flex-start;
+        }
+        .step-num {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            color: #0f172a;
+            font-weight: 800;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+        .step-content h4 { color: #f1f5f9; font-size: 1.05rem; margin-bottom: 0.4rem; }
+        .step-content p { color: #94a3b8; font-size: 0.9rem; }
+        .step-content code {
+            display: inline-block;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 0.15rem 0.5rem;
+            font-family: 'Cascadia Code', 'Consolas', monospace;
+            font-size: 0.85rem;
+            color: #38bdf8;
+        }
+        .step-content .cmd-block {
+            display: block;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            margin: 0.5rem 0;
+            font-family: 'Cascadia Code', 'Consolas', monospace;
+            font-size: 0.85rem;
+            color: #4ade80;
+            white-space: pre-wrap;
+        }
+        .step-content .note {
+            display: inline-block;
+            background: #f59e0b15;
+            border: 1px solid #f59e0b40;
+            border-radius: 6px;
+            padding: 0.3rem 0.6rem;
+            color: #fbbf24;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+        }
+
+        /* ====== SUPPORTED DOCS TABLE ====== */
+        .doc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        .doc-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 1.25rem;
+            text-align: center;
+        }
+        .doc-card .doc-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+        .doc-card h4 { color: #e2e8f0; font-size: 0.95rem; margin-bottom: 0.25rem; }
+        .doc-card p { color: #64748b; font-size: 0.8rem; }
+        .doc-card .formats {
+            display: flex;
+            gap: 0.3rem;
+            justify-content: center;
+            margin-top: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .doc-card .fmt {
+            padding: 0.15rem 0.45rem;
+            border-radius: 4px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .fmt-blue { background: #38bdf820; color: #38bdf8; }
+        .fmt-green { background: #4ade8020; color: #4ade80; }
+        .fmt-red { background: #f8717120; color: #f87171; }
+        .fmt-purple { background: #c084fc20; color: #c084fc; }
+
+        /* ====== MODEL TABLE ====== */
+        .model-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+        .model-table th {
+            text-align: left;
+            padding: 0.75rem 1rem;
+            background: #1e293b;
+            color: #64748b;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid #334155;
+        }
+        .model-table td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #1e293b;
+            font-size: 0.9rem;
+        }
+        .model-table tr:hover { background: #1e293b40; }
+        .badge-free {
+            display: inline-block;
+            padding: 0.15rem 0.5rem;
+            background: #4ade8020;
+            color: #4ade80;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        /* ====== PERFORMANCE NOTE ====== */
+        .perf-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        .perf-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 1.25rem;
+        }
+        .perf-card h4 {
+            color: #94a3b8;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+        .perf-card .spec { color: #e2e8f0; font-size: 1.1rem; font-weight: 700; }
+        .perf-card p { color: #64748b; font-size: 0.8rem; margin-top: 0.3rem; }
+
+        /* ====== WHAT YOU GET ====== */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        .feature-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+        .feature-card .feat-icon {
+            width: 44px; height: 44px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 0.75rem;
+            font-size: 1.3rem;
+        }
+        .feat-blue { background: #38bdf820; }
+        .feat-green { background: #4ade8020; }
+        .feat-purple { background: #c084fc20; }
+        .feature-card h4 { color: #e2e8f0; font-size: 1rem; margin-bottom: 0.3rem; }
+        .feature-card p { color: #94a3b8; font-size: 0.85rem; }
+
+        /* ====== PRINT BUTTON ====== */
+        .print-btn {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            color: #0f172a;
+            border: none;
+            border-radius: 12px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(56, 189, 248, 0.3);
+            z-index: 100;
+        }
+        .print-btn:hover { opacity: 0.9; }
+
+        hr.divider {
+            border: none;
+            border-top: 1px solid #334155;
+            margin: 3rem 0;
+        }
+    </style>
+</head>
+<body>
+    <button class="print-btn no-print" onclick="window.print()">Save as PDF</button>
+
+    <div class="container">
+        <!-- ====== COVER ====== -->
+        <div class="cover">
+            <div class="logo-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+            </div>
+            <h1>FinLens AI</h1>
+            <p class="subtitle">Local Financial Intelligence Platform</p>
+            <p style="color:#64748b; max-width:550px; margin: 1rem auto 2rem; font-size:0.95rem;">
+                Analyze credit card statements, bank statements, and tax documents using AI that runs entirely on your computer. Your financial data never leaves your machine.
+            </p>
+            <div class="version-badge">v1.0 &bull; Setup &amp; User Guide</div>
+        </div>
+
+        <!-- ====== SAFETY ====== -->
+        <div class="safety-banner">
+            <div class="shield-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
+                </svg>
+            </div>
+            <h2>Your Data Stays On Your Computer</h2>
+            <p>FinLens AI is built with privacy as the #1 priority. Unlike cloud-based tools, everything runs locally.</p>
+            <div class="safety-points">
+                <div class="safety-point">
+                    <div class="check"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg></div>
+                    <span><strong>Zero cloud uploads</strong> &mdash; No data is ever sent to external servers or APIs</span>
+                </div>
+                <div class="safety-point">
+                    <div class="check"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg></div>
+                    <span><strong>Local AI models</strong> &mdash; Ollama runs AI models directly on your CPU/GPU</span>
+                </div>
+                <div class="safety-point">
+                    <div class="check"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg></div>
+                    <span><strong>100% free models</strong> &mdash; All AI models used are open-source and free forever</span>
+                </div>
+                <div class="safety-point">
+                    <div class="check"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg></div>
+                    <span><strong>No accounts needed</strong> &mdash; No sign-ups, no API keys, no subscriptions</span>
+                </div>
+            </div>
+        </div>
+
+        <hr class="divider page-break">
+
+        <!-- ====== ARCHITECTURE ====== -->
+        <div class="section">
+            <div class="section-num">A</div>
+            <h2>How It Works</h2>
+            <p class="desc">FinLens AI connects three components &mdash; all running on your local machine.</p>
+
+            <div class="arch-diagram">
+                <h3>System Architecture</h3>
+                <div class="arch-flow">
+                    <div class="arch-box">
+                        <div class="icon">&#128196;</div>
+                        <div class="label">Your Files</div>
+                        <div class="name">PDF / Excel / CSV / Image</div>
+                    </div>
+                    <div class="arch-arrow">&rarr;</div>
+                    <div class="arch-box highlight">
+                        <div class="icon">&#127760;</div>
+                        <div class="label">Web App</div>
+                        <div class="name">FinLens AI</div>
+                    </div>
+                    <div class="arch-arrow">&rarr;</div>
+                    <div class="arch-box green">
+                        <div class="icon">&#129302;</div>
+                        <div class="label">Local AI</div>
+                        <div class="name">Ollama</div>
+                    </div>
+                </div>
+                <div class="arch-flow" style="margin-top:0.5rem;">
+                    <div class="arch-box green">
+                        <div class="icon">&#129302;</div>
+                        <div class="label">Ollama</div>
+                        <div class="name">Structured JSON</div>
+                    </div>
+                    <div class="arch-arrow">&rarr;</div>
+                    <div class="arch-box highlight">
+                        <div class="icon">&#128202;</div>
+                        <div class="label">FinLens AI</div>
+                        <div class="name">Charts &amp; Tables</div>
+                    </div>
+                    <div class="arch-arrow">&rarr;</div>
+                    <div class="arch-box">
+                        <div class="icon">&#128190;</div>
+                        <div class="label">Output</div>
+                        <div class="name">HTML Report / CSV / JSON</div>
+                    </div>
+                </div>
+                <div class="arch-note">
+                    &#128274; Everything above happens on localhost (127.0.0.1) &mdash; nothing touches the internet
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== WHAT IT DOES ====== -->
+        <div class="section">
+            <div class="section-num">B</div>
+            <h2>What You Get</h2>
+            <p class="desc">Three powerful financial tools, all running locally.</p>
+
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feat-icon feat-blue">&#128179;</div>
+                    <h4>Credit Card Analyzer</h4>
+                    <p>Upload credit card statements. AI categorizes every transaction (Groceries, Dining, Travel, etc.), calculates totals, and shows spending charts.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feat-icon feat-green">&#128200;</div>
+                    <h4>Bank Statement Reader</h4>
+                    <p>Upload bank Excel/CSV files with columns like Date, Description, Amount. AI structures and categorizes your banking transactions.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feat-icon feat-purple">&#128221;</div>
+                    <h4>Tax Advisor (W-2 &amp; More)</h4>
+                    <p>Upload W-2 forms, 1099s, or receipts. Get a plain-English summary of your income, deductions, and taxes. Ask follow-up questions in chat.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== SUPPORTED DOCUMENTS ====== -->
+        <div class="section">
+            <div class="section-num">C</div>
+            <h2>Supported Documents</h2>
+            <p class="desc">FinLens AI reads all common financial document formats.</p>
+
+            <div class="doc-grid">
+                <div class="doc-card">
+                    <div class="doc-icon">&#128196;</div>
+                    <h4>PDF Statements</h4>
+                    <p>Credit card &amp; bank statements</p>
+                    <div class="formats"><span class="fmt fmt-red">.pdf</span></div>
+                </div>
+                <div class="doc-card">
+                    <div class="doc-icon">&#128202;</div>
+                    <h4>Spreadsheets</h4>
+                    <p>Bank exports, transaction logs</p>
+                    <div class="formats"><span class="fmt fmt-green">.xlsx</span><span class="fmt fmt-green">.xls</span><span class="fmt fmt-blue">.csv</span></div>
+                </div>
+                <div class="doc-card">
+                    <div class="doc-icon">&#128247;</div>
+                    <h4>Images</h4>
+                    <p>Photos of receipts, W-2 scans</p>
+                    <div class="formats"><span class="fmt fmt-purple">.jpg</span><span class="fmt fmt-purple">.png</span><span class="fmt fmt-purple">.webp</span></div>
+                </div>
+                <div class="doc-card">
+                    <div class="doc-icon">&#128221;</div>
+                    <h4>Text Files</h4>
+                    <p>Copied statement text</p>
+                    <div class="formats"><span class="fmt fmt-blue">.txt</span></div>
+                </div>
+            </div>
+        </div>
+
+        <hr class="divider page-break">
+
+        <!-- ====== AI MODELS ====== -->
+        <div class="section">
+            <div class="section-num">D</div>
+            <h2>AI Models Used</h2>
+            <p class="desc">All models are free, open-source, and downloaded to your machine via Ollama.</p>
+
+            <table class="model-table">
+                <thead>
+                    <tr>
+                        <th>Model</th>
+                        <th>Purpose</th>
+                        <th>Size</th>
+                        <th>Cost</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="color:#38bdf8; font-weight:600">llama3:latest</td>
+                        <td>Text analysis, tax Q&amp;A, chat</td>
+                        <td style="color:#94a3b8">~4.7 GB</td>
+                        <td><span class="badge-free">FREE</span></td>
+                    </tr>
+                    <tr>
+                        <td style="color:#c084fc; font-weight:600">qwen2.5vl:7b</td>
+                        <td>Image reading (receipt photos, W-2 scans)</td>
+                        <td style="color:#94a3b8">~5.1 GB</td>
+                        <td><span class="badge-free">FREE</span></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="arch-note" style="margin-top:1rem;">
+                &#128161; Total download: ~10 GB one-time. Models are cached locally after first download.
+            </div>
+        </div>
+
+        <!-- ====== PERFORMANCE ====== -->
+        <div class="section">
+            <div class="section-num">E</div>
+            <h2>Performance Depends on Your PC</h2>
+            <p class="desc">AI runs on your hardware. Here's what to expect.</p>
+
+            <div class="perf-grid">
+                <div class="perf-card">
+                    <h4>Minimum Requirements</h4>
+                    <div class="spec">8 GB RAM</div>
+                    <p>Modern 4-core CPU. Analysis takes 60-120 seconds.</p>
+                </div>
+                <div class="perf-card">
+                    <h4>Recommended</h4>
+                    <div class="spec" style="color:#4ade80">16 GB RAM + GPU</div>
+                    <p>NVIDIA GPU with 6GB+ VRAM. Analysis takes 10-30 seconds.</p>
+                </div>
+                <div class="perf-card">
+                    <h4>Optimal</h4>
+                    <div class="spec" style="color:#38bdf8">32 GB RAM + RTX 3060+</div>
+                    <p>Fast GPU inference. Analysis in under 10 seconds.</p>
+                </div>
+            </div>
+        </div>
+
+        <hr class="divider page-break">
+
+        <!-- ====== SETUP STEPS ====== -->
+        <div class="section">
+            <div class="section-num">1</div>
+            <h2>Setup Instructions</h2>
+            <p class="desc">Four steps to get FinLens AI running. You only do this once.</p>
+
+            <div class="step-card">
+                <div class="step-num">1</div>
+                <div class="step-content">
+                    <h4>Install Ollama</h4>
+                    <p>Download and install Ollama from the official website. This is the AI engine that powers FinLens.</p>
+                    <div class="cmd-block">https://ollama.com/download</div>
+                    <p>Run the installer and follow the prompts. After install, Ollama runs in the background automatically.</p>
+                    <div class="note">Windows, Mac, and Linux supported</div>
+                </div>
+            </div>
+
+            <div class="step-card">
+                <div class="step-num">2</div>
+                <div class="step-content">
+                    <h4>Install Python (if not already installed)</h4>
+                    <p>FinLens AI requires Python 3.10 or newer.</p>
+                    <div class="cmd-block">https://www.python.org/downloads/</div>
+                    <p>During installation, make sure to check <strong>"Add Python to PATH"</strong>.</p>
+                    <p style="margin-top:0.5rem;">Verify by opening a terminal and running:</p>
+                    <div class="cmd-block">python --version</div>
+                </div>
+            </div>
+
+            <div class="step-card">
+                <div class="step-num">3</div>
+                <div class="step-content">
+                    <h4>Open the Project Folder in VS Code (or any editor)</h4>
+                    <p>Open the <code>local-financial-agent</code> folder in VS Code or navigate to it in a terminal.</p>
+                </div>
+            </div>
+
+            <div class="step-card">
+                <div class="step-num">4</div>
+                <div class="step-content">
+                    <h4>Double-Click <code>SETUP.bat</code></h4>
+                    <p>This single script does everything automatically:</p>
+                    <ul style="color:#94a3b8; font-size:0.9rem; padding-left:1.25rem; margin-top:0.5rem;">
+                        <li>Verifies Python and Ollama are installed</li>
+                        <li>Installs Python dependencies (FastAPI, pdfplumber, etc.)</li>
+                        <li>Downloads the AI models (~10 GB, one-time)</li>
+                        <li>Shows progress for each step</li>
+                    </ul>
+                    <div class="note">First run takes 10-20 minutes (model download). Subsequent runs are instant.</div>
+                </div>
+            </div>
+        </div>
+
+        <hr class="divider">
+
+        <!-- ====== LAUNCHING ====== -->
+        <div class="section">
+            <div class="section-num">2</div>
+            <h2>Launching the App</h2>
+            <p class="desc">After setup, this is all you do every time.</p>
+
+            <div class="step-card">
+                <div class="step-num">&#9654;</div>
+                <div class="step-content">
+                    <h4>Double-Click <code>FinLens.bat</code></h4>
+                    <p>This launches the app. It will:</p>
+                    <ol style="color:#94a3b8; font-size:0.9rem; padding-left:1.25rem; margin-top:0.5rem;">
+                        <li>Start Ollama (if not already running)</li>
+                        <li>Load the AI models into memory</li>
+                        <li>Start the web app server</li>
+                        <li>Open your browser to the FinLens AI dashboard</li>
+                    </ol>
+                    <div class="note">Keep the terminal window open while using the app. Close it to stop.</div>
+                </div>
+            </div>
+        </div>
+
+        <hr class="divider page-break">
+
+        <!-- ====== USING THE APP ====== -->
+        <div class="section">
+            <div class="section-num">3</div>
+            <h2>Using FinLens AI</h2>
+            <p class="desc">Choose a tool from the home screen, upload your document, and get results.</p>
+
+            <div class="step-card">
+                <div class="step-num">A</div>
+                <div class="step-content">
+                    <h4>Credit Card / Bank Statement Analyzer</h4>
+                    <p>Click <strong>"Statement Analyzer"</strong> from the home screen. Drag and drop your PDF, Excel, CSV, or image file. The AI will:</p>
+                    <ul style="color:#94a3b8; font-size:0.9rem; padding-left:1.25rem; margin-top:0.5rem;">
+                        <li>Extract every transaction (date, merchant, amount)</li>
+                        <li>Clean up merchant names (e.g., "AMZN MKTPLC" becomes "Amazon")</li>
+                        <li>Categorize into Groceries, Dining, Travel, Tech, etc.</li>
+                        <li>Show spending charts and a full transaction table</li>
+                        <li>Let you export as JSON or CSV</li>
+                        <li>Save an HTML report to the <code>output/</code> folder</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="step-card">
+                <div class="step-num">B</div>
+                <div class="step-content">
+                    <h4>Tax Document Advisor</h4>
+                    <p>Click <strong>"Tax Advisor"</strong> from the home screen. Upload your W-2, 1099, or tax receipt. The AI will:</p>
+                    <ul style="color:#94a3b8; font-size:0.9rem; padding-left:1.25rem; margin-top:0.5rem;">
+                        <li>Read and summarize the document</li>
+                        <li>Extract key details: income, withholdings, employer info</li>
+                        <li>Tell you your gross income, federal/state taxes withheld, etc.</li>
+                        <li>Let you ask follow-up questions in a conversational chat</li>
+                        <li>Example: "What was my total federal tax withheld?" or "What deductions can I claim?"</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <hr class="divider">
+
+        <!-- ====== TROUBLESHOOTING ====== -->
+        <div class="section">
+            <div class="section-num">?</div>
+            <h2>Troubleshooting</h2>
+            <p class="desc">Common issues and how to fix them.</p>
+
+            <div class="step-card">
+                <div class="step-num">!</div>
+                <div class="step-content">
+                    <h4>"Ollama offline" in the app</h4>
+                    <p>Make sure Ollama is running. Open a terminal and run:</p>
+                    <div class="cmd-block">ollama serve</div>
+                </div>
+            </div>
+            <div class="step-card">
+                <div class="step-num">!</div>
+                <div class="step-content">
+                    <h4>Analysis is very slow</h4>
+                    <p>This depends on your hardware. Close other programs to free RAM. If you have an NVIDIA GPU, Ollama uses it automatically.</p>
+                </div>
+            </div>
+            <div class="step-card">
+                <div class="step-num">!</div>
+                <div class="step-content">
+                    <h4>"Model not found" error</h4>
+                    <p>The model wasn't downloaded yet. Run:</p>
+                    <div class="cmd-block">ollama pull llama3
+ollama pull qwen2.5vl:7b</div>
+                </div>
+            </div>
+        </div>
+
+        <hr class="divider">
+
+        <div style="text-align:center; padding: 3rem 0; color:#475569; font-size:0.85rem;">
+            <p><strong style="color:#94a3b8">FinLens AI</strong> &mdash; Local Financial Intelligence</p>
+            <p style="margin-top:0.5rem;">Your data. Your machine. Your privacy.</p>
+        </div>
+    </div>
+</body>
+</html>

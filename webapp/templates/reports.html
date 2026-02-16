@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - FinLens AI</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+        nav {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 2rem;
+            background: #1e293b;
+            border-bottom: 1px solid #334155;
+        }
+        nav a { color: #94a3b8; text-decoration: none; font-size: 0.85rem; transition: color 0.2s; }
+        nav a:hover { color: #38bdf8; }
+        nav .brand {
+            font-weight: 700; font-size: 1rem;
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-right: 1.5rem;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; padding: 2rem; }
+        header { text-align: center; padding: 1.5rem 0; }
+        header h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, #38bdf8, #818cf8, #c084fc);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 0.4rem;
+        }
+        header p { color: #64748b; font-size: 0.9rem; }
+
+        .report-list {
+            margin-top: 1.5rem;
+        }
+        .report-item {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: border-color 0.2s;
+        }
+        .report-item:hover { border-color: #38bdf8; }
+        .report-info h3 {
+            color: #e2e8f0;
+            font-size: 0.95rem;
+            margin-bottom: 0.25rem;
+        }
+        .report-info .meta {
+            color: #64748b;
+            font-size: 0.8rem;
+        }
+        .report-actions { display: flex; gap: 0.5rem; }
+        .btn {
+            padding: 0.4rem 0.9rem;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            background: #0f172a;
+            color: #cbd5e1;
+            cursor: pointer;
+            font-size: 0.8rem;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .btn:hover { border-color: #38bdf8; color: #38bdf8; }
+        .btn-primary {
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            color: #0f172a;
+            border-color: transparent;
+            font-weight: 600;
+        }
+        .empty {
+            text-align: center;
+            padding: 3rem;
+            color: #475569;
+        }
+        .empty p { margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="/" class="brand">FinLens AI</a>
+        <a href="/">&larr; Back to Home</a>
+    </nav>
+
+    <div class="container">
+        <header>
+            <h1>Saved Reports</h1>
+            <p>All your analysis reports are saved locally in the output/ folder</p>
+        </header>
+
+        <div class="report-list">
+            {% if reports %}
+                {% for report in reports %}
+                <div class="report-item">
+                    <div class="report-info">
+                        <h3>{{ report.filename }}</h3>
+                        <div class="meta">{{ report.created }} &bull; {{ report.size }}</div>
+                    </div>
+                    <div class="report-actions">
+                        <a href="/reports/{{ report.filename }}" class="btn btn-primary" target="_blank">Open</a>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty">
+                    <p>No reports yet. Analyze a statement to generate your first report.</p>
+                    <a href="/analyzer" class="btn btn-primary">Go to Analyzer</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

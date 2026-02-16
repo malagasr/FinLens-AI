@@ -1,0 +1,39 @@
+VISA PLATINUM CREDIT CARD STATEMENT
+Account Number: ****-****-****-4821
+Statement Period: January 1, 2026 - January 31, 2026
+Payment Due Date: February 15, 2026
+
+Previous Balance:                    $1,245.67
+Payments Received - Thank You:       -$1,245.67
+New Charges:                         $1,847.32
+=======================================
+NEW BALANCE:                         $1,847.32
+Minimum Payment Due:                 $35.00
+
+--- TRANSACTION DETAIL ---
+
+Post Date   Reference#      Description                          Amount
+--------    ----------      -----------                          ------
+01/02/2026  7834921001      AMZN MKTPLC WA                       $67.49
+01/03/2026  7834921002      WHOLE FOODS #10234 AUSTIN TX          $123.87
+01/05/2026  7834921003      NETFLIX.COM CA                        $22.99
+01/07/2026  7834921004      UBER *EATS PENDING SF CA              $34.50
+01/08/2026  7834921005      SHELL OIL 57442 AUSTIN TX             $52.18
+01/10/2026  7834921006      APPLE.COM/BILL CA                     $14.99
+01/12/2026  7834921007      COSTCO WHSE #681 AUSTIN TX            $287.43
+01/14/2026  7834921008      STARBUCKS STORE 12345                 $8.75
+01/15/2026  7834921009      DELTA AIR 0062345678                  $489.00
+01/17/2026  7834921010      CVS/PHARMACY #4521 AUSTIN TX          $33.21
+01/19/2026  7834921011      SPOTIFY USA                           $10.99
+01/21/2026  7834921012      CHILIS GRILL BAR AUSTIN TX            $45.62
+01/22/2026  7834921013      AT&T *BILL PAYMENT                    $89.99
+01/24/2026  7834921014      TARGET 00012876 AUSTIN TX             $156.32
+01/26/2026  7834921015      BEST BUY 00000542                     $249.99
+01/28/2026  7834921016      HEB GROCERY #321 AUSTIN TX            $98.50
+01/30/2026  7834921017      DOMINOS PIZZA 8734                    $27.49
+01/31/2026  7834921018      CITY OF AUSTIN UTILITIES              $34.00
+
+Page 1 of 1
+For questions, call 1-800-555-0199
+This statement is provided for informational purposes only.
+Privacy Notice: We value your privacy. See our full policy at visa.com/privacy
